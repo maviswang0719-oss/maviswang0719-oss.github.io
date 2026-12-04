@@ -100,6 +100,7 @@ p { margin: 0; }
 .entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; }
 .when { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .where { color: var(--muted); font-size: 15px; }
+.project { font-weight: 500; font-size: 15px; margin-top: 10px; }
 ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 li::marker { color: var(--muted); }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
@@ -145,18 +146,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule)
         feasible, and running an anytime search that keeps improving until the time limit.</p>
     </div>
     <div class="entry">
-      <h3>An executable benchmark task on integrated healthcare timetabling</h3>
-      <p>A task built on the problem of the Integrated Healthcare Timetabling Competition 2024 (IHTC-2024), in
-        preparation for the RSI-Exam benchmark. An agent gets one hour to write a solver that decides patient
-        admissions, operating theaters and nurse assignments together. It is graded on freshly generated hidden
-        instances, against a competition finalist's solver as the reference and a proven lower bound as the
-        ceiling, with a pass threshold set from the reference's run-to-run noise.</p>
-    </div>
-    <div class="entry">
       <h3>Interests</h3>
       <ul>
         <li>Agents that design and tune solvers for combinatorial optimization and scheduling</li>
-        <li>Benchmark design: hidden test splits, reference solvers, lower bounds and calibrated anchors</li>
+        <li>Benchmark design: contamination-free held-out splits, rubrics and human-calibrated LLM judges</li>
         <li>Measurement you can steer training with: noise floors, paired comparisons and statistical thresholds</li>
       </ul>
     </div>
@@ -170,29 +163,56 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule)
     </div>
     <div class="entry">
       <div class="entry-head"><h3>TikTok, Software Development Engineer</h3><span class="when">Jun 2024 – Oct 2026</span></div>
-      <p class="where">Ads Data Platform, San Jose, CA</p>
+      <p class="where">TikTok Ads Data Platform, San Jose, CA</p>
+      <p>Built ML evaluation infrastructure for LLM agents (the benchmark and eval harness used to post-train
+        foundation models) and distributed real-time data systems for ads conversion attribution.</p>
+
+      <p class="project">LLM agent root-cause analysis (RCA) benchmark, with ByteDance Seed Research</p>
       <ul>
-        <li>Owned the root-cause-analysis (RCA) evaluation suite through which ByteDance Seed adapted three internal
-          foundation models to incident root-cause analysis: task specs written from on-call expertise, a 0–3 depth
-          rubric, and a benchmark a model team without RCA background could optimize against.</li>
-        <li>Built a time-split benchmark from real postmortems labeled across hundreds of teams: about 320 recent
-          incidents as a private held-out test set, six months of older postmortems as a shared training split.</li>
-        <li>Made the scores reliable enough to steer training: every checkpoint runs in isolated Docker sandboxes, a
-          human-verified LLM judge scores trajectories, and each comparison runs three paired trials against an
-          A/A-measured noise floor.</li>
-        <li>Failure analysis traced hallucinated and causally reversed root causes to how tool outputs were summarized,
-          which moved Seed's SFT and our agent design toward hypothesis-driven reasoning and raised the held-out
-          root-cause hit rate from 60% to 86%.</li>
-        <li>Re-architected the real-time conversion attribution store into tiered hot and cold state (600K peak
-          writes/s per region over about 1.5 PB), cutting peak storage by 30% and in-window join failures from
-          8.6% to 0.8%.</li>
+        <li>Owned the domain evaluation suite ByteDance Seed used to post-train three internal foundation models for
+          incident root-cause analysis: task specs translated from on-call expertise, a 0–3 depth rubric, and a
+          benchmark a model team with no RCA background could optimize against.</li>
+        <li>Curated a ground-truth eval set from real production postmortems across hundreds of teams, with a
+          time-based split (about 320 recent incidents held out, six months of older postmortems as training data)
+          to keep evaluation contamination-free; page-triggered snapshots capture each incident's telemetry for
+          reproducible replay.</li>
+        <li>Built a statistically rigorous harness for checkpoint comparison: Docker-sandboxed agent rollouts,
+          trajectory-level scoring by a human-calibrated LLM-as-a-Judge, and paired multi-trial comparisons
+          measured against an A/A noise floor, so scores were a trustworthy signal for training decisions.</li>
+        <li>Traced the main agent failure modes (hallucinated and causally reversed root causes) to noise from
+          tool-output summarization; the findings guided Seed's SFT direction and moved our agent to
+          hypothesis-driven reasoning over service dependencies, raising the held-out hit rate from 60% to 86%.</li>
+        <li>Gated every checkpoint and prompt release on held-out gains above the A/A noise floor, with continuously
+          refreshed, versioned benchmarks built from new incidents.</li>
+      </ul>
+
+      <p class="project">Conversion attribution system re-architecture</p>
+      <ul>
+        <li>Re-architected the real-time conversion attribution store, the stateful layer joining ad events to
+          conversions across short and long lookback windows, into tiered hot/cold storage: peak storage down 30%
+          (324 TB → 224 TB, about $7K/day) with 3–5 years of headroom, and in-window conversion-join failures
+          down from 8.6% to 0.8%.</li>
+        <li>Designed the tiered state architecture for 600K peak writes/s per region over about 1.5 PB of live
+          state: an in-memory Tier 1 for latency-sensitive events, a physically isolated Tier 2 fallback, and an
+          SSD-based RocksDB-family Tier 3 with field-level TTL for long-window conversions.</li>
+        <li>Led the design and build of Tier 3 cold storage from scratch: evaluated distributed KV candidates on
+          capacity, cost, global availability and resiliency, and separated compute from storage with an async
+          RabbitMQ write path decoupled from real-time delivery to protect ingestion latency at peak.</li>
+        <li>Root-caused systemic conversion-join loss to a uniform short TTL expiring state before late conversions
+          arrived, and designed a per-touchpoint TTL model binding each event type to its advertiser's attribution
+          lookback window (1 day to 720 days).</li>
       </ul>
     </div>
     <div class="entry">
       <div class="entry-head"><h3>Boston University, Software Engineer Intern</h3><span class="when">Feb 2024 – Jun 2024</span></div>
+      <p class="where">Boston, MA</p>
       <ul>
-        <li>Built a containerized ETL and streaming pipeline (Docker, Airflow, Kafka, Spark) for regional open traffic
-          data and cut end-to-end latency by 42%.</li>
+        <li>Architected a containerized, horizontally scalable ETL pipeline with Docker and Airflow to automate
+          ingestion of regional open-source toll data, orchestrating multi-container workflows to remove
+          high-concurrency bottlenecks across distributed Smart City traffic nodes.</li>
+        <li>Built a high-throughput ingestion engine with Kafka and Spark that transforms 157K+ raw traffic records,
+          cutting end-to-end latency by 42% through optimized MySQL execution, with real-time monitoring of traffic
+          patterns and system reliability in AWS QuickSight.</li>
       </ul>
     </div>
   </section>
@@ -214,7 +234,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule)
     <p>Email: <a href="mailto:maviswang0719@gmail.com">maviswang0719@gmail.com</a></p>
   </section>
 
-  <footer>Last updated November 2026.</footer>
+  <footer>Last updated December 2026.</footer>
 </main>
 </body>
 </html>
